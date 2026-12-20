@@ -1,0 +1,28 @@
+modules:
+  jira:issuePanel:
+    - key: exception-lens-hello-world-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: exception-lens
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - search:confluence
+    - read:confluence-content.all
+    - read:page:confluence
+
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/1ad11b86-a91b-4210-9f6d-f736de2ab243

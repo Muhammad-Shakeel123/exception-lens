@@ -1,0 +1,209 @@
+# EXCEPTION LENS
+
+**Context before commitment.**
+
+EXCEPTION LENS is an Atlassian Forge app that helps reviewers assess customer discount exception requests using the context recorded in Jira and supporting policy evidence stored in Confluence.
+
+Its purpose is to make decision-relevant information, missing evidence, and policy boundaries easier to understand before a human reviewer makes a decision.
+
+EXCEPTION LENS supports human judgment. It does not approve or reject requests.
+
+## The Problem
+
+Exception requests can be difficult to assess when the request details, business justification, and applicable policy evidence are incomplete or unclear.
+
+Reviewers need to understand:
+
+- What is being requested?
+- What policy boundary applies?
+- Is the required evidence available?
+- Does the request require additional review?
+
+EXCEPTION LENS brings these considerations together in a Jira issue panel.
+
+## How It Works
+
+The app presents an evidence-based assessment through four main areas.
+
+### 1. Context of the Request
+
+Displays relevant Jira issue information, including request details and business justification.
+
+### 2. Assessment and Decision Signal
+
+Presents an assessment status based on the available request information and verified policy evidence.
+
+Possible outcomes include:
+
+- **WITHIN LIMIT** — The request is within the identified standard policy boundary.
+- **EXCEPTION APPROVAL REQUIRED** — The requested discount exceeds the identified standard policy boundary.
+- **EVIDENCE INCOMPLETE** — Required supporting information is missing.
+- **NEEDS REVIEW** — The request cannot be interpreted reliably.
+- **CANNOT ASSESS** — Required source evidence or a unique policy threshold cannot be verified.
+
+These are assessment signals, not approval decisions.
+
+### 3. Evidence from the Source Record
+
+Retrieves the applicable customer discount policy from Confluence and presents the identified policy threshold and supporting evidence.
+
+### 4. Review Findings and Next Considerations
+
+Highlights evidence gaps and considerations that an authorized reviewer should examine before making a decision.
+
+## Human-in-the-Loop Principle
+
+**Human decision. Always.**
+
+EXCEPTION LENS does not autonomously approve or reject discount requests.
+
+An authorized human reviewer remains responsible for:
+
+- Verifying the original request.
+- Reviewing the applicable policy.
+- Checking supporting evidence.
+- Confirming approval authority.
+- Making the final decision.
+
+The app is an assessment and evidence-support layer, not a replacement for an organization's approval process.
+
+## Atlassian Integration
+
+EXCEPTION LENS is built using Atlassian Forge.
+
+- **Jira:** Displays the assessment in a Jira issue panel and reads relevant issue information.
+- **Confluence:** Searches for and retrieves the customer discount policy used as supporting evidence.
+
+### Declared Forge Permissions
+
+The manifest declares these scopes:
+
+| Scope | Purpose |
+|---|---|
+| `read:jira-work` | Read Jira work information |
+| `search:confluence` | Search Confluence content |
+| `read:confluence-content.all` | Read Confluence content |
+| `read:page:confluence` | Read Confluence pages |
+
+The application is designed for read-only evidence retrieval. It does not use these scopes to modify Jira requests or Confluence policy pages.
+
+## Technology
+
+- Atlassian Forge
+- Jira issue panel
+- Forge UI Kit / React frontend
+- Forge Resolver
+- Forge Bridge
+- Jira and Confluence APIs
+
+The Forge manifest specifies the `nodejs26.x` runtime.
+
+## Test Scenarios
+
+The following scenarios were verified against the development deployment.
+
+| Jira issue | Scenario | Expected assessment |
+|---|---|---|
+| EL-2 | 15% requested discount against a 20% standard limit | WITHIN LIMIT |
+| EL-3 | 25% requested discount against a 20% standard limit | EXCEPTION APPROVAL REQUIRED |
+| EL-4 | 25% requested discount with missing business justification | EVIDENCE INCOMPLETE |
+| EL-8 | Ambiguous requested discount information | NEEDS REVIEW |
+
+The CANNOT ASSESS handling was additionally tested through isolated runtime tests covering missing policy evidence, missing policy thresholds, ambiguous thresholds, and a valid policy control.
+
+The missing/duplicate policy scenario has not been independently verified through a live Jira and Confluence scenario.
+
+## Installation and Access
+
+### Judge Installation
+
+A public judge installation link is not included in this repository yet.
+
+The current verified deployment is version **5.4.0** in the development environment. A judge installation link and any required access instructions will be provided separately after the app's distribution and installation configuration has been completed and verified.
+
+Do not treat the developer environment as a public judge installation.
+
+### Developer Setup
+
+This project uses Atlassian Forge.
+
+A developer wishing to work with the source code needs:
+
+- An Atlassian account with appropriate Forge development access.
+- The Atlassian Forge CLI.
+- A Forge development environment.
+- Access to a Jira site and a Confluence site.
+- Appropriate permissions to install and test a Forge app.
+
+Basic local dependency installation:
+
+```bash
+npm install
+```
+
+Run the project lint script:
+
+```bash
+npm run lint
+```
+
+Run Forge manifest and app validation:
+
+```bash
+forge lint
+```
+
+Deployment and installation require a registered Forge app, an appropriately configured environment, and the relevant site permissions. The app ID and environment configuration must be handled according to the developer's own Forge setup.
+
+Do not deploy or install this source into a production or judge environment without reviewing the configuration and obtaining the necessary authorization.
+
+## Configuration and Evidence Requirements
+
+The assessment depends on the information available in Jira and Confluence.
+
+The current policy parser expects a recognizable policy threshold in the following format:
+
+`Standard maximum customer discount is 20%`
+
+The threshold must be uniquely identifiable. Missing or ambiguous policy thresholds prevent a reliable assessment.
+
+Business justification also depends on the expected input format. Incomplete or unrecognized request information may result in NEEDS REVIEW or EVIDENCE INCOMPLETE.
+
+The sample scenarios use a fictional customer discount policy for demonstration purposes. It must not be treated as a real organization's policy.
+
+## Known Limitations
+
+The following limitations were identified during project verification:
+
+1. **Tenant portability:** Confluence source links now use tenant-independent relative paths instead of a hardcoded developer-tenant URL. Cross-tenant installation and source-link behavior still require verification in a separate tenant.
+2. **Confluence indexing:** Newly updated Confluence content may not appear immediately in search results.
+3. **Refresh behavior:** The panel supports manual refresh; automatic polling is not implemented.
+4. **Search result limit:** Confluence search is limited to 10 results.
+5. **Source error reporting:** Some Jira and Confluence API failures are represented by a generic combined source-failure finding.
+6. **Parser restrictions:** Policy threshold extraction and business justification recognition depend on specific text patterns.
+7. **Accessibility verification:** Formal WCAG contrast measurements remain outstanding.
+8. **Screen-reader verification:** Dedicated screen-reader testing remains outstanding.
+9. **Live policy failure scenario:** Missing/duplicate policy behavior has isolated runtime coverage, but not a dedicated live Jira/Confluence verification.
+
+These limitations should be considered when evaluating or deploying the application.
+
+## Security and Privacy Considerations
+
+- The app declares read-oriented Jira and Confluence scopes.
+- No autonomous approval or rejection is performed.
+- No external AI service is required for the described assessment logic.
+- Developers must protect their own Atlassian credentials and Forge configuration.
+- Never commit API tokens, passwords, private credentials, or environment secrets to the repository.
+
+## Project Status
+
+- Forge development deployment: **5.4.0**
+- Jira development installation: verified up-to-date.
+- Confluence development installation: verified up-to-date.
+- Main assessment scenarios: live verified.
+- Repository source cleanup: completed.
+- Judge installation and public distribution: pending separate verification.
+
+---
+
+**EXCEPTION LENS — Context before commitment.**
