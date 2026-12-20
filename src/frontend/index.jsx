@@ -13,7 +13,6 @@ import ForgeReconciler, {
 } from "@forge/react";
 import { requestJira, requestConfluence, view } from "@forge/bridge";
 
-
 const getPlainText = (node) => {
   if (!node) return "";
   if (typeof node === "string") return node;
@@ -208,7 +207,8 @@ const PRESENTATION = {
     title: "Evidence verification is blocked",
     description:
       "Required Jira or Confluence evidence could not be reliably verified. Do not rely on an incomplete assessment.",
-    message: "The assessment is blocked because a required source is unavailable or unverifiable.",
+    message:
+      "The assessment is blocked because a required source is unavailable or unverifiable.",
     tone: "danger",
     eyebrow: "ASSESSMENT BLOCKED",
   },
@@ -216,14 +216,20 @@ const PRESENTATION = {
 
 const SectionLabel = ({ index, children }) => (
   <Inline alignBlock="baseline" space="space.100">
-    <Text color="color.text.subtle" size="small" weight="bold">{index}</Text>
-    <Text color="color.text.subtle" size="small" weight="bold">{children}</Text>
+    <Text color="color.text.subtle" size="small" weight="bold">
+      {index}
+    </Text>
+    <Text color="color.text.subtle" size="small" weight="bold">
+      {children}
+    </Text>
   </Inline>
 );
 
 const DataField = ({ label, value }) => (
   <Stack space="space.025">
-    <Text color="color.text.subtle" size="small">{label}</Text>
+    <Text color="color.text.subtle" size="small">
+      {label}
+    </Text>
     <Text weight="semibold">{value || "Not available"}</Text>
   </Stack>
 );
@@ -231,9 +237,15 @@ const DataField = ({ label, value }) => (
 const Metric = ({ label, value, note }) => (
   <Box backgroundColor="elevation.surface.sunken" padding="space.200">
     <Stack space="space.050">
-      <Text color="color.text.subtle" size="small">{label}</Text>
+      <Text color="color.text.subtle" size="small">
+        {label}
+      </Text>
       <Heading size="xlarge">{value}</Heading>
-      {note ? <Text color="color.text.subtle" size="small">{note}</Text> : null}
+      {note ? (
+        <Text color="color.text.subtle" size="small">
+          {note}
+        </Text>
+      ) : null}
     </Stack>
   </Box>
 );
@@ -272,12 +284,14 @@ const App = () => {
       try {
         const context = await view.getContext();
         const issueKey = context?.extension?.issue?.key;
-        if (!issueKey) throw new Error("Current Jira issue context is unavailable.");
+        if (!issueKey)
+          throw new Error("Current Jira issue context is unavailable.");
 
         const response = await requestJira(
           `/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=summary,description,status,issuetype,reporter,assignee,labels`,
         );
-        if (!response.ok) throw new Error(`Jira API request failed (${response.status}).`);
+        if (!response.ok)
+          throw new Error(`Jira API request failed (${response.status}).`);
         const result = await response.json();
 
         if (isMounted) {
@@ -293,7 +307,8 @@ const App = () => {
           });
         }
       } catch (err) {
-        if (isMounted) setIssueError(err?.message || "Unable to load Jira issue data.");
+        if (isMounted)
+          setIssueError(err?.message || "Unable to load Jira issue data.");
       } finally {
         if (isMounted) setIssueLoading(false);
       }
@@ -307,7 +322,9 @@ const App = () => {
           { headers: { Accept: "application/json" } },
         );
         if (!searchResponse.ok) {
-          throw new Error(`Confluence search failed (${searchResponse.status}).`);
+          throw new Error(
+            `Confluence search failed (${searchResponse.status}).`,
+          );
         }
 
         const searchData = await searchResponse.json();
@@ -328,14 +345,19 @@ const App = () => {
 
         const match = matches[0];
         const pageId = match.content?.id || match.id;
-        if (!pageId) throw new Error("The matching policy page did not provide a page ID.");
+        if (!pageId)
+          throw new Error(
+            "The matching policy page did not provide a page ID.",
+          );
 
         const pageResponse = await requestConfluence(
           `/wiki/api/v2/pages/${encodeURIComponent(pageId)}?body-format=storage`,
           { headers: { Accept: "application/json" } },
         );
         if (!pageResponse.ok) {
-          throw new Error(`Confluence page retrieval failed (${pageResponse.status}).`);
+          throw new Error(
+            `Confluence page retrieval failed (${pageResponse.status}).`,
+          );
         }
 
         const page = await pageResponse.json();
@@ -353,7 +375,9 @@ const App = () => {
         }
       } catch (err) {
         if (isMounted) {
-          setPolicyError(err?.message || "Unable to retrieve Confluence policy.");
+          setPolicyError(
+            err?.message || "Unable to retrieve Confluence policy.",
+          );
         }
       } finally {
         if (isMounted) setPolicyLoading(false);
@@ -362,7 +386,9 @@ const App = () => {
 
     loadIssue();
     loadPolicy();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [refreshKey]);
 
   useEffect(() => {
@@ -370,7 +396,9 @@ const App = () => {
     if (issueError || policyError || policyNotFound || multiplePolicies) {
       setAnalysis({
         status: "cannot_assess",
-        findings: ["Required Jira or Confluence evidence could not be reliably loaded."],
+        findings: [
+          "Required Jira or Confluence evidence could not be reliably loaded.",
+        ],
         missingEvidence: [],
       });
       return;
@@ -378,15 +406,24 @@ const App = () => {
     if (!issue || !policy) return;
     setAnalysis(analyzeException(issue, policy));
   }, [
-    issue, policy, issueLoading, policyLoading, issueError, policyError,
-    policyNotFound, multiplePolicies,
+    issue,
+    policy,
+    issueLoading,
+    policyLoading,
+    issueError,
+    policyError,
+    policyNotFound,
+    multiplePolicies,
   ]);
 
   const presentation = analysis
     ? PRESENTATION[analysis.status] || PRESENTATION.cannot_assess
     : null;
   const policyLines = policy?.content
-    ? policy.content.split(/\n+/).map((line) => line.trim()).filter(Boolean)
+    ? policy.content
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter(Boolean)
     : [];
   const policyThreshold = policy
     ? extractPolicyThreshold(policy.content)
@@ -396,7 +433,9 @@ const App = () => {
     : "missing";
 
   const isLoading = issueLoading || policyLoading;
-  const hasSourceProblem = Boolean(issueError || policyError || policyNotFound || multiplePolicies);
+  const hasSourceProblem = Boolean(
+    issueError || policyError || policyNotFound || multiplePolicies,
+  );
 
   return (
     <Stack space="space.300">
@@ -405,12 +444,21 @@ const App = () => {
         <Stack space="space.150">
           <Inline alignBlock="center" shouldWrap spread="space-between">
             <Inline alignBlock="baseline" space="space.100">
-              <Box backgroundColor="color.background.neutral" padding="space.100">
-                <Heading size="medium" color="color.text">EL</Heading>
+              <Box
+                backgroundColor="color.background.neutral"
+                padding="space.100"
+              >
+                <Heading size="medium" color="color.text">
+                  EL
+                </Heading>
               </Box>
               <Stack space="space.025">
-                <Heading size="large" color="color.text.inverse">EXCEPTION LENS</Heading>
-                <Text color="color.text.inverse" size="small">CONTEXT BEFORE COMMITMENT</Text>
+                <Heading size="large" color="color.text.inverse">
+                  EXCEPTION LENS
+                </Heading>
+                <Text color="color.text.inverse" size="small">
+                  CONTEXT BEFORE COMMITMENT
+                </Text>
               </Stack>
             </Inline>
             <Inline alignBlock="center" shouldWrap space="space.100">
@@ -435,7 +483,10 @@ const App = () => {
       <Stack space="space.150">
         <SectionLabel index="01 / CONTEXT">THE REQUEST</SectionLabel>
         {issueLoading && (
-          <SectionMessage appearance="information" title="Retrieving Jira context">
+          <SectionMessage
+            appearance="information"
+            title="Retrieving Jira context"
+          >
             <Text>Loading the current issue and request details.</Text>
           </SectionMessage>
         )}
@@ -448,17 +499,26 @@ const App = () => {
           <Box backgroundColor="elevation.surface.raised" padding="space.200">
             <Stack space="space.200">
               <Inline alignBlock="center" shouldWrap spread="space-between">
-                {issue.issueType && <Lozenge appearance="neutral">{issue.issueType}</Lozenge>}
-                <Text color="color.text.subtle" size="small">JIRA ISSUE</Text>
+                {issue.issueType && (
+                  <Lozenge appearance="neutral">{issue.issueType}</Lozenge>
+                )}
+                <Text color="color.text.subtle" size="small">
+                  JIRA ISSUE
+                </Text>
               </Inline>
-              <Heading size="large">{issue.summary || "Untitled Jira issue"}</Heading>
+              <Heading size="large">
+                {issue.summary || "Untitled Jira issue"}
+              </Heading>
               <Stack space="space.150">
                 <Inline shouldWrap space="space.200">
                   <Stack grow="fill">
                     <DataField label="ISSUE KEY" value={issue.key} />
                   </Stack>
                   <Stack grow="fill">
-                    <DataField label="STATUS" value={issue.status || "Not available"} />
+                    <DataField
+                      label="STATUS"
+                      value={issue.status || "Not available"}
+                    />
                   </Stack>
                 </Inline>
                 <Inline shouldWrap space="space.200">
@@ -468,23 +528,44 @@ const App = () => {
                   <Stack grow="fill">
                     <DataField
                       label="BUSINESS JUSTIFICATION"
-                      value={justificationStatus === "provided" ? "Provided" : "Missing"}
+                      value={
+                        justificationStatus === "provided"
+                          ? "Provided"
+                          : "Missing"
+                      }
                     />
                   </Stack>
                 </Inline>
               </Stack>
-              <Box backgroundColor="elevation.surface.sunken" padding="space.150">
+              <Box
+                backgroundColor="elevation.surface.sunken"
+                padding="space.150"
+              >
                 <Stack space="space.050">
-                  <Text color="color.text.subtle" size="small" weight="bold">REQUEST DESCRIPTION</Text>
+                  <Text color="color.text.subtle" size="small" weight="bold">
+                    REQUEST DESCRIPTION
+                  </Text>
                   <Text>{issue.description || "No description provided."}</Text>
                 </Stack>
               </Box>
               <Inline alignBlock="center" shouldWrap space="space.100">
-                <Text color="color.text.subtle" size="small">ASSIGNEE: {issue.assignee || "Unassigned"}</Text>
-                <Text color="color.text.subtle" size="small">LABELS</Text>
-                {issue.labels.length
-                  ? issue.labels.map((label) => <Lozenge key={label} appearance="neutral">{label}</Lozenge>)
-                  : <Text color="color.text.subtle" size="small">None recorded</Text>}
+                <Text color="color.text.subtle" size="small">
+                  ASSIGNEE: {issue.assignee || "Unassigned"}
+                </Text>
+                <Text color="color.text.subtle" size="small">
+                  LABELS
+                </Text>
+                {issue.labels.length ? (
+                  issue.labels.map((label) => (
+                    <Lozenge key={label} appearance="neutral">
+                      {label}
+                    </Lozenge>
+                  ))
+                ) : (
+                  <Text color="color.text.subtle" size="small">
+                    None recorded
+                  </Text>
+                )}
               </Inline>
             </Stack>
           </Box>
@@ -495,13 +576,20 @@ const App = () => {
       <Stack space="space.150">
         <SectionLabel index="02 / ASSESSMENT">THE DECISION SIGNAL</SectionLabel>
         {isLoading && (
-          <SectionMessage appearance="information" title="Building the evidence picture">
-            <Text>Jira and Confluence are being retrieved before assessment.</Text>
+          <SectionMessage
+            appearance="information"
+            title="Building the evidence picture"
+          >
+            <Text>
+              Jira and Confluence are being retrieved before assessment.
+            </Text>
           </SectionMessage>
         )}
         {!isLoading && !analysis && (
           <SectionMessage appearance="information" title="Preparing assessment">
-            <Text>The assessment will appear when source retrieval is complete.</Text>
+            <Text>
+              The assessment will appear when source retrieval is complete.
+            </Text>
           </SectionMessage>
         )}
         {analysis && presentation && (
@@ -527,27 +615,47 @@ const App = () => {
               <Heading size="xlarge">{presentation.title}</Heading>
               <Text>{presentation.description}</Text>
 
-              {analysis.discount !== undefined && analysis.threshold !== undefined ? (
+              {analysis.discount !== undefined &&
+              analysis.threshold !== undefined ? (
                 <Stack space="space.150">
                   <Inline shouldWrap space="space.100">
-                    <Box backgroundColor="elevation.surface.raised" padding="space.200">
+                    <Box
+                      backgroundColor="elevation.surface.raised"
+                      padding="space.200"
+                    >
                       <Stack space="space.050">
-                        <Text color="color.text.subtle" size="small">REQUESTED DISCOUNT</Text>
+                        <Text color="color.text.subtle" size="small">
+                          REQUESTED DISCOUNT
+                        </Text>
                         <Heading size="xxlarge">{analysis.discount}%</Heading>
                       </Stack>
                     </Box>
-                    <Box backgroundColor="elevation.surface.raised" padding="space.200">
+                    <Box
+                      backgroundColor="elevation.surface.raised"
+                      padding="space.200"
+                    >
                       <Stack space="space.050">
-                        <Text color="color.text.subtle" size="small">STANDARD LIMIT</Text>
+                        <Text color="color.text.subtle" size="small">
+                          STANDARD LIMIT
+                        </Text>
                         <Heading size="xxlarge">{analysis.threshold}%</Heading>
                       </Stack>
                     </Box>
                   </Inline>
-                  <Box backgroundColor="elevation.surface.raised" padding="space.200">
+                  <Box
+                    backgroundColor="elevation.surface.raised"
+                    padding="space.200"
+                  >
                     <Stack space="space.150">
                       <Stack space="space.050">
                         <Inline alignBlock="center" spread="space-between">
-                          <Text color="color.text.subtle" size="small" weight="bold">STANDARD POLICY LIMIT</Text>
+                          <Text
+                            color="color.text.subtle"
+                            size="small"
+                            weight="bold"
+                          >
+                            STANDARD POLICY LIMIT
+                          </Text>
                           <Text weight="semibold">{analysis.threshold}%</Text>
                         </Inline>
                         <ProgressBar
@@ -558,22 +666,40 @@ const App = () => {
                       </Stack>
                       <Stack space="space.050">
                         <Inline alignBlock="center" spread="space-between">
-                          <Text color="color.text.subtle" size="small" weight="bold">REQUESTED DISCOUNT</Text>
+                          <Text
+                            color="color.text.subtle"
+                            size="small"
+                            weight="bold"
+                          >
+                            REQUESTED DISCOUNT
+                          </Text>
                           <Text weight="semibold">{analysis.discount}%</Text>
                         </Inline>
                         <ProgressBar
                           ariaLabel={`Requested discount ${analysis.discount} percent on a zero to one hundred percent scale`}
                           value={analysis.discount / 100}
-                          appearance={analysis.discount > analysis.threshold ? "default" : "success"}
+                          appearance={
+                            analysis.discount > analysis.threshold
+                              ? "default"
+                              : "success"
+                          }
                         />
                       </Stack>
                       <Text color="color.text.subtle" size="small">
-                        Both bars use the same 0–100% scale; the difference is calculated from the verified policy threshold.
+                        Both bars use the same 0–100% scale; the difference is
+                        calculated from the verified policy threshold.
                       </Text>
                     </Stack>
                   </Box>
-                  <Box backgroundColor="elevation.surface.raised" padding="space.150">
-                    <Inline alignBlock="center" shouldWrap spread="space-between">
+                  <Box
+                    backgroundColor="elevation.surface.raised"
+                    padding="space.150"
+                  >
+                    <Inline
+                      alignBlock="center"
+                      shouldWrap
+                      spread="space-between"
+                    >
                       <Text weight="semibold">{presentation.message}</Text>
                       <Text color="color.text.subtle" size="small">
                         {analysis.discount === analysis.threshold
@@ -586,15 +712,23 @@ const App = () => {
                   </Box>
                 </Stack>
               ) : (
-                <Box backgroundColor="elevation.surface.raised" padding="space.200">
+                <Box
+                  backgroundColor="elevation.surface.raised"
+                  padding="space.200"
+                >
                   <Text weight="semibold">{presentation.message}</Text>
                 </Box>
               )}
 
               {analysis.justification && (
-                <Box backgroundColor="elevation.surface.raised" padding="space.200">
+                <Box
+                  backgroundColor="elevation.surface.raised"
+                  padding="space.200"
+                >
                   <Stack space="space.050">
-                    <Text color="color.text.subtle" size="small" weight="bold">BUSINESS JUSTIFICATION</Text>
+                    <Text color="color.text.subtle" size="small" weight="bold">
+                      BUSINESS JUSTIFICATION
+                    </Text>
                     <Text>{analysis.justification}</Text>
                   </Stack>
                 </Box>
@@ -623,8 +757,14 @@ const App = () => {
           </SectionMessage>
         )}
         {multiplePolicies && (
-          <SectionMessage appearance="warning" title="Policy selection is ambiguous">
-            <Text>Multiple matching policy pages were found. The assessment is blocked until the correct source can be identified.</Text>
+          <SectionMessage
+            appearance="warning"
+            title="Policy selection is ambiguous"
+          >
+            <Text>
+              Multiple matching policy pages were found. The assessment is
+              blocked until the correct source can be identified.
+            </Text>
           </SectionMessage>
         )}
         {policy && (
@@ -632,21 +772,39 @@ const App = () => {
             <Stack space="space.200">
               <Inline alignBlock="center" shouldWrap spread="space-between">
                 <Stack space="space.025">
-                  <Text color="color.text.subtle" size="small" weight="bold">CONFLUENCE / POLICY SOURCE</Text>
+                  <Text color="color.text.subtle" size="small" weight="bold">
+                    CONFLUENCE / POLICY SOURCE
+                  </Text>
                   <Heading size="medium">{policy.title}</Heading>
                 </Stack>
                 <Lozenge appearance="success">RETRIEVED</Lozenge>
               </Inline>
               <Inline alignBlock="center" shouldWrap space="space.200">
-                {policy.version && <Text color="color.text.subtle" size="small">Version {policy.version}</Text>}
-                {policy.sourceUrl && <Link href={policy.sourceUrl} openNewTab>Open source page</Link>}
+                {policy.version && (
+                  <Text color="color.text.subtle" size="small">
+                    Version {policy.version}
+                  </Text>
+                )}
+                {policy.sourceUrl && (
+                  <Link href={policy.sourceUrl} openNewTab>
+                    Open source page
+                  </Link>
+                )}
               </Inline>
-              <Box backgroundColor="elevation.surface.sunken" padding="space.200">
+              <Box
+                backgroundColor="elevation.surface.sunken"
+                padding="space.200"
+              >
                 <Stack space="space.150">
                   <Stack space="space.050">
-                    <Text color="color.text.subtle" size="small" weight="bold">KEY POLICY RULE</Text>
+                    <Text color="color.text.subtle" size="small" weight="bold">
+                      KEY POLICY RULE
+                    </Text>
                     {policyThreshold.status === "found" ? (
-                      <Heading size="medium">Standard maximum customer discount: {policyThreshold.value}%</Heading>
+                      <Heading size="medium">
+                        Standard maximum customer discount:{" "}
+                        {policyThreshold.value}%
+                      </Heading>
                     ) : (
                       <Text color="color.text.subtle" weight="semibold">
                         Policy threshold could not be uniquely verified.
@@ -663,10 +821,22 @@ const App = () => {
                   </Button>
                   {policyExpanded && (
                     <Stack space="space.100">
-                      <Text color="color.text.subtle" size="small" weight="bold">FULL EXTRACTED POLICY CONTENT</Text>
-                      {policyLines.length
-                        ? policyLines.map((line, index) => <Text key={`${index}-${line}`}>{line}</Text>)
-                        : <Text color="color.text.subtle">Policy page has no readable content.</Text>}
+                      <Text
+                        color="color.text.subtle"
+                        size="small"
+                        weight="bold"
+                      >
+                        FULL EXTRACTED POLICY CONTENT
+                      </Text>
+                      {policyLines.length ? (
+                        policyLines.map((line, index) => (
+                          <Text key={`${index}-${line}`}>{line}</Text>
+                        ))
+                      ) : (
+                        <Text color="color.text.subtle">
+                          Policy page has no readable content.
+                        </Text>
+                      )}
                     </Stack>
                   )}
                 </Stack>
@@ -679,18 +849,25 @@ const App = () => {
       {/* Findings and human decision */}
       {analysis && (
         <Stack space="space.150">
-          <SectionLabel index="04 / REVIEW">FINDINGS & NEXT CONSIDERATIONS</SectionLabel>
+          <SectionLabel index="04 / REVIEW">
+            FINDINGS & NEXT CONSIDERATIONS
+          </SectionLabel>
           <Box backgroundColor="elevation.surface.raised" padding="space.200">
             <Stack space="space.150">
               <Heading size="medium">Assessment findings</Heading>
               {analysis.findings.map((finding, index) => (
                 <Inline key={index} alignBlock="start" space="space.100">
-                  <Text color="color.text.subtle" weight="bold">0{index + 1}</Text>
+                  <Text color="color.text.subtle" weight="bold">
+                    0{index + 1}
+                  </Text>
                   <Text>{finding}</Text>
                 </Inline>
               ))}
               {analysis.missingEvidence.length > 0 && (
-                <SectionMessage appearance="warning" title="Evidence still required">
+                <SectionMessage
+                  appearance="warning"
+                  title="Evidence still required"
+                >
                   <Stack space="space.050">
                     {analysis.missingEvidence.map((item, index) => (
                       <Text key={index}>- {item}</Text>
@@ -699,8 +876,14 @@ const App = () => {
                 </SectionMessage>
               )}
               {hasSourceProblem && (
-                <SectionMessage appearance="error" title="Source verification issue">
-                  <Text>At least one required source could not be loaded or uniquely identified. Treat the assessment as blocked.</Text>
+                <SectionMessage
+                  appearance="error"
+                  title="Source verification issue"
+                >
+                  <Text>
+                    At least one required source could not be loaded or uniquely
+                    identified. Treat the assessment as blocked.
+                  </Text>
                 </SectionMessage>
               )}
             </Stack>
@@ -711,21 +894,29 @@ const App = () => {
       <Box backgroundColor="color.background.brand.boldest" padding="space.200">
         <Stack space="space.100">
           <Inline alignBlock="baseline" space="space.100">
-            <Heading size="medium" color="color.text.inverse">Human decision. Always.</Heading>
+            <Heading size="medium" color="color.text.inverse">
+              Human decision. Always.
+            </Heading>
             <Lozenge appearance="information">HUMAN IN THE LOOP</Lozenge>
           </Inline>
           <Text color="color.text.inverse">
-            EXCEPTION LENS provides an evidence-based assessment to support review. It does not approve or reject requests.
+            EXCEPTION LENS provides an evidence-based assessment to support
+            review. It does not approve or reject requests.
           </Text>
           <Text color="color.text.inverse" weight="semibold">
-            An authorized reviewer must verify the original request, policy, supporting evidence and approval authority before deciding.
+            An authorized reviewer must verify the original request, policy,
+            supporting evidence and approval authority before deciding.
           </Text>
         </Stack>
       </Box>
 
       <Inline alignBlock="center" shouldWrap spread="space-between">
-        <Text color="color.text.subtle" size="small">READ-ONLY EVIDENCE / JIRA + CONFLUENCE</Text>
-        <Text color="color.text.subtle" size="small">ASSESSMENT IS INFORMATIONAL</Text>
+        <Text color="color.text.subtle" size="small">
+          READ-ONLY EVIDENCE / JIRA + CONFLUENCE
+        </Text>
+        <Text color="color.text.subtle" size="small">
+          ASSESSMENT IS INFORMATIONAL
+        </Text>
       </Inline>
     </Stack>
   );

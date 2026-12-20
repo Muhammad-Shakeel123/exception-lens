@@ -184,6 +184,9 @@ The following limitations were identified during project verification:
 7. **Accessibility verification:** Formal WCAG contrast measurements remain outstanding.
 8. **Screen-reader verification:** Dedicated screen-reader testing remains outstanding.
 9. **Live policy failure scenario:** Missing/duplicate policy behavior has isolated runtime coverage, but not a dedicated live Jira/Confluence verification.
+10. **Dependency vulnerabilities:** A production dependency audit of the original project (`npm audit --omit=dev`, December 2026) reported 16 findings: 9 high, 7 moderate, and 0 critical. Findings include vulnerabilities in transitive Forge/Atlassian dependencies and affected ProseMirror packages. These findings have not been fully remediated.
+11. **Dependency lockfile consistency:** The original `package-lock.json` does not match the dependency versions declared in `package.json`. The installed `node_modules` dependency tree also differs from the lockfile. Dependency audit results should therefore be understood as a snapshot of the original project's dependency state, not as confirmation of the exact contents of the deployed bundle.
+12. **Bundle verification:** The actual production bundle contents and the reachability of the reported vulnerable dependencies have not been independently verified.
 
 These limitations should be considered when evaluating or deploying the application.
 
@@ -194,6 +197,23 @@ These limitations should be considered when evaluating or deploying the applicat
 - No external AI service is required for the described assessment logic.
 - Developers must protect their own Atlassian credentials and Forge configuration.
 - Never commit API tokens, passwords, private credentials, or environment secrets to the repository.
+
+### Dependency Security Disclosure
+
+The original project's dependency audit reported 16 production findings (9 high, 7 moderate, and 0 critical).
+
+The dependency version mismatch includes:
+
+- `@forge/bridge`: `7.5.1-next.6` declared in `package.json`, versus `7.5.0` in `package-lock.json`.
+- `@forge/react`: `12.6.2-next.1` declared in `package.json`, versus `12.6.1` in `package-lock.json`.
+
+The original installed dependency tree also differs from the lockfile and contains affected ProseMirror versions below the reported security fix threshold.
+
+An isolated dependency remediation trial was performed in a separate test copy. Its production audit still reported 8 high-severity findings involving ProseMirror dependencies. Those test-copy changes were not applied to the original project.
+
+The reported package vulnerabilities do not, by themselves, establish whether the affected code is included or reachable in the deployed Forge bundle. Bundle contents and reachability remain unverified.
+
+No claim is made that EXCEPTION LENS is free of known vulnerabilities or independently security-certified.
 
 ## Project Status
 
@@ -207,3 +227,14 @@ These limitations should be considered when evaluating or deploying the applicat
 ---
 
 **EXCEPTION LENS — Context before commitment.**
+## License
+
+EXCEPTION LENS is licensed under the MIT License. See the [`LICENSE`](LICENSE) file for the license text and copyright notice.
+
+The MIT license applies only to the original EXCEPTION LENS application code and project-authored documentation and configuration that the project maintainer has the rights to license, including project-specific modifications.
+
+Third-party software, dependencies, libraries, assets, and other materials are not relicensed under this project's MIT license. They remain subject to their respective licenses and terms. In particular, Atlassian Forge platform components and SDK packages remain subject to their applicable Atlassian terms and licenses.
+
+The Atlassian-hosted issue panel icon referenced in `manifest.yml` is an external Atlassian asset and is not claimed as an original EXCEPTION LENS asset or licensed under this project's MIT license.
+
+The MIT license for this project does not grant rights to Atlassian trademarks, branding, platform services, or other third-party intellectual property.
