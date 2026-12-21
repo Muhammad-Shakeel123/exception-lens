@@ -144,16 +144,27 @@ Customer Discount Policy
 
 **Page content:**
 
+```text
 Customer Discount Policy
 
+Purpose
+This policy defines the standard discount limits and review requirements for customer discount exceptions.
+
+Standard Discount Limit
 The standard maximum customer discount is 20%.
 
-Discounts above 20% require approval from an authorized reviewer.
+Exception Requirements
+Any discount request above 20% requires additional approval from an authorized reviewer.
 
-A clear business justification is required for every discount exception request.
+Required Business Justification
+The requester must provide a clear business reason for requesting a discount above the standard limit.
 
-The reviewer must verify the request, applicable policy, and supporting evidence before making a decision.
+Approval Authority
+Only an authorized reviewer may make the final decision on an exception request.
 
+Evidence Requirements
+The reviewer should verify the requested discount, business justification, applicable policy and any relevant supporting evidence before making a decision.
+```
 **Important:** Keep the standard threshold sentence exactly as written above. The current policy parser relies on a recognizable, uniquely identifiable threshold.
 
 #### Sample Jira Test Issues
