@@ -165,7 +165,13 @@ Only an authorized reviewer may make the final decision on an exception request.
 Evidence Requirements
 The reviewer should verify the requested discount, business justification, applicable policy and any relevant supporting evidence before making a decision.
 ```
-**Important:** Keep the standard threshold sentence exactly as written above. The current policy parser relies on a recognizable, uniquely identifiable threshold.
+> [!WARNING]
+> **Exact policy wording required**
+>
+> The current parser requires this sentence structure:
+> `The standard maximum customer discount is 20%.`
+>
+> Only the numeric percentage may change. The surrounding wording must remain unchanged. Alternative wording may cause `CANNOT ASSESS`.
 
 #### Sample Jira Test Issues
 
@@ -246,7 +252,12 @@ The current policy parser expects a recognizable policy threshold in this format
 
 `The standard maximum customer discount is 20%.`
 
-The threshold must be uniquely identifiable. Missing or ambiguous policy thresholds prevent a reliable assessment.
+> [!WARNING]
+> **Do not change the sentence structure.** Only the numeric percentage may change.
+>
+> Testing has demonstrated threshold recognition at 20%, 35%, and 60% with the required sentence structure. Alternative wording, such as `The standard maximum discount is 35%.`, resulted in `CANNOT ASSESS`.
+>
+> Missing or ambiguous thresholds prevent a reliable assessment. The app blocks the assessment rather than guessing.
 
 Business justification also depends on the expected input format. Incomplete or unrecognized request information may result in NEEDS REVIEW or EVIDENCE INCOMPLETE.
 
