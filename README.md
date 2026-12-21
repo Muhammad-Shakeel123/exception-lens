@@ -100,7 +100,7 @@ The Forge manifest specifies the `nodejs26.x` runtime.
 
 ## Test Scenarios
 
-The following scenarios were verified against the development deployment.
+The following scenarios were verified against the production deployment. The 15% within-limit scenario was additionally verified on a separate external tenant.
 
 | Jira issue | Scenario | Expected assessment |
 |---|---|---|
@@ -117,11 +117,81 @@ The missing/duplicate policy scenario has not been independently verified throug
 
 ### Judge Installation
 
-A public judge installation link is not included in this repository yet.
+EXCEPTION LENS is publicly available through its Atlassian installation link.
 
-The current verified deployment is version **5.4.0** in the development environment. A judge installation link and any required access instructions will be provided separately after the app's distribution and installation configuration has been completed and verified.
+[Install EXCEPTION LENS](https://developer.atlassian.com/console/install/1ad11b86-a91b-4210-9f6d-f736de2ab243?signature=AYABeAJXz0qo%2FXo3qQJ8VZFlbikAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBJzke4ebCMwiaqY2dnT3boAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDJFzOQpJ9qS116Ks2QIBEIA738xx7KirbMtVflt0ujrTJVOFUINEL%2BXolatc8GupxH4S%2FNO15w%2BJrta8U3BkHat1JrGVNWEaNveMCu8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEWwuqi6vQRtCuQqAqqtOZzAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMjOZ4rxJfPfV7U0owAgEQgDsrzl8WHLn3cGHAMtW0wPQqnIypOAbjtwDL1glWvQH4VrUXTQ%2BjI%2FaxCZtLM462%2BdEbMgwsdlG1pv4TNAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASqMCXEG7Pg%2FDfThEb0IM04AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwxl9xp23yMX5XzQ4cCARCAO4dQ3qREKF7TVTTZmmNVoBjON35Ds1J5KrLECNVJolV30TPt4pZI0Y7IEbCgV7QWvYfm%2BU%2FblFOsEslCAgAAAAAMAAAQAAAAAAAAAAAAAAAAACnTJERQdgizbBsAA7fvBXf%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ9pL62PwaBSpRsmB8VSY%2BJSbMdR5oei5EsOVA0t2riLh2Vw3f%2BOHfg1JBXWIvEiJSA8henb%2Bi%2FtuW6Ft0HVfy9BFc%3D&product=confluence&product=jira)
 
-Do not treat the developer environment as a public judge installation.
+Requirements:
+- An Atlassian account with site administrator permissions.
+- A target Atlassian site with both Jira and Confluence active.
+
+Installation:
+1. Open the installation link and sign in as a site administrator.
+2. Select the target Atlassian site.
+3. Ensure both Jira and Confluence are active. If Confluence is not active, activate it through the Atlassian app switcher before proceeding.
+4. Install EXCEPTION LENS for both Jira and Confluence.
+5. Review and approve the four requested read-only permissions.
+6. Open a Jira issue and access the EXCEPTION LENS issue panel.
+
+The app was successfully installed and functionally tested on a separate external Atlassian tenant.
+
+### Judge Test Setup
+
+For a deterministic demonstration, create the following fictional Confluence policy.
+
+**Confluence page title:**
+Customer Discount Policy
+
+**Page content:**
+
+Customer Discount Policy
+
+The standard maximum customer discount is 20%.
+
+Discounts above 20% require approval from an authorized reviewer.
+
+A clear business justification is required for every discount exception request.
+
+The reviewer must verify the request, applicable policy, and supporting evidence before making a decision.
+
+**Important:** Keep the standard threshold sentence exactly as written above. The current policy parser relies on a recognizable, uniquely identifiable threshold.
+
+#### Sample Jira Test Issues
+
+**Scenario 1 — Within Limit**
+
+Summary:
+EXCEPTION LENS TEST — Within Limit
+
+Description:
+Requested discount: 15%
+
+Business justification: Strategic customer retention.
+
+Expected assessment: `WITHIN LIMIT`
+
+**Scenario 2 — Approval Required**
+
+Summary:
+EXCEPTION LENS TEST — Approval Required
+
+Description:
+Requested discount: 25%
+
+Business justification: Strategic customer retention.
+
+Expected assessment: `EXCEPTION APPROVAL REQUIRED`
+
+#### Running the demonstration
+
+1. Open either Jira issue.
+2. Open the EXCEPTION LENS issue panel.
+3. Review the Jira request context.
+4. Check the retrieved Confluence policy and its threshold.
+5. Review the assessment signal and supporting evidence.
+6. Use Refresh analysis after changing the policy or issue information.
+
+These are fictional demonstration records, not real customer or organizational policies.
 
 ### Developer Setup
 
@@ -161,9 +231,9 @@ Do not deploy or install this source into a production or judge environment with
 
 The assessment depends on the information available in Jira and Confluence.
 
-The current policy parser expects a recognizable policy threshold in the following format:
+The current policy parser expects a recognizable policy threshold in this format:
 
-`Standard maximum customer discount is 20%`
+`The standard maximum customer discount is 20%.`
 
 The threshold must be uniquely identifiable. Missing or ambiguous policy thresholds prevent a reliable assessment.
 
@@ -175,7 +245,7 @@ The sample scenarios use a fictional customer discount policy for demonstration 
 
 The following limitations were identified during project verification:
 
-1. **Tenant portability:** Confluence source links now use tenant-independent relative paths instead of a hardcoded developer-tenant URL. Cross-tenant installation and source-link behavior still require verification in a separate tenant.
+1. **Tenant portability:** Public installation and end-to-end functionality were verified on a separate external Atlassian tenant. Broader tenant configurations have not been independently tested.
 2. **Confluence indexing:** Newly updated Confluence content may not appear immediately in search results.
 3. **Refresh behavior:** The panel supports manual refresh; automatic polling is not implemented.
 4. **Search result limit:** Confluence search is limited to 10 results.
@@ -217,12 +287,15 @@ No claim is made that EXCEPTION LENS is free of known vulnerabilities or indepen
 
 ## Project Status
 
-- Forge development deployment: **5.4.0**
-- Jira development installation: verified up-to-date.
-- Confluence development installation: verified up-to-date.
+- Forge production deployment: **2.0.0**
+- Forge development deployment: **5.4.0** (previously verified development version).
+- Production Jira and Confluence installations: verified.
+- Public distribution: **Sharing with anyone**.
+- External judge installation: verified on a separate Atlassian tenant.
+- Cross-tenant functional verification: **7/7 checks passed** for the 15% within-limit scenario.
 - Main assessment scenarios: live verified.
 - Repository source cleanup: completed.
-- Judge installation and public distribution: pending separate verification.
+- Privacy policy: published and publicly accessible.
 
 ---
 
