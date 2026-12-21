@@ -310,14 +310,15 @@ No claim is made that EXCEPTION LENS is free of known vulnerabilities or indepen
 ## Project Status
 
 - Forge production deployment: **2.0.0**
-- Forge development deployment: **5.4.0** (previously verified development version).
+- Forge development deployment: **5.7.0** (latest verified development deployment).
 - Production Jira and Confluence installations: verified.
 - Public distribution: **Sharing with anyone**.
 - External judge installation: verified on a separate Atlassian tenant.
 - Cross-tenant functional verification: **7/7 checks passed** for the 15% within-limit scenario.
 - Main assessment scenarios: live verified.
 - Repository source cleanup: completed.
-- Privacy policy: published and publicly accessible.
+- Privacy policy: [Read PRIVACY.md](https://github.com/Muhammad-Shakeel123/exception-lens/blob/main/PRIVACY.md).
+- Support: [GitHub Issues](https://github.com/Muhammad-Shakeel123/exception-lens/issues).
 
 ---
 
