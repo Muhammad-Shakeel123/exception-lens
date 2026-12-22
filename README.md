@@ -8,6 +8,28 @@ Its purpose is to make decision-relevant information, missing evidence, and poli
 
 EXCEPTION LENS supports human judgment. It does not approve or reject requests.
 
+## Product Screenshots
+
+The following screenshots show three verified production assessment scenarios from EXCEPTION LENS.
+
+### 1. Within Limit — EL-2
+
+A 15% discount request assessed against the standard 20% policy limit.
+
+![EXCEPTION LENS — Within Limit assessment](screenshots/exception-lens-within-limit.png)
+
+### 2. Approval Required — EL-3
+
+A 25% discount request exceeds the standard 20% policy limit and requires an authorized human reviewer.
+
+![EXCEPTION LENS — Approval Required assessment](screenshots/exception-lens-approval-required.png)
+
+### 3. Evidence Incomplete — EL-4
+
+A missing business justification is highlighted as an evidence gap rather than being assumed or invented.
+
+![EXCEPTION LENS — Evidence Incomplete assessment](screenshots/exception-lens-evidence-incomplete.png)
+
 ## The Problem
 
 Exception requests can be difficult to assess when the request details, business justification, and applicable policy evidence are incomplete or unclear.
@@ -309,7 +331,7 @@ No claim is made that EXCEPTION LENS is free of known vulnerabilities or indepen
 
 ## Project Status
 
-- Forge production deployment: **2.0.0**
+- Forge production deployment: **2.1.0**
 - Forge development deployment: **5.7.0** (latest verified development deployment).
 - Production Jira and Confluence installations: verified.
 - Public distribution: **Sharing with anyone**.
